@@ -138,7 +138,9 @@
     "player_width": "Breedte van de speler",
     "playerWidthHint": "Deel van de kaart voor de speler, bij twee kolommen. 28% is de gewone breedte.",
     "sourceQueue": "De wachtrij van de speaker",
-    "queueTiles": "de wachtrij (mass_queue)"
+    "queueTiles": "de wachtrij (mass_queue)",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag"
   },
   "queue": {
     "empty": "De wachtrij is leeg.",

@@ -138,7 +138,9 @@
     "player_width": "Width of the player",
     "playerWidthHint": "Share of the card for the player, in two columns. 28% is the normal size.",
     "sourceQueue": "The queue of the speaker",
-    "queueTiles": "the queue (mass_queue)"
+    "queueTiles": "the queue (mass_queue)",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   },
   "queue": {
     "empty": "The queue is empty.",

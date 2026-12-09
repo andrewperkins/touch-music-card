@@ -3336,6 +3336,17 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
           this._herbouw();
         }));
       }
+      const schuif = document.createElement('div');
+      schuif.className = 'rij';
+      const verplaats = (naar) => () => {
+        const lijst = cats.slice();
+        [lijst[ci], lijst[naar]] = [lijst[naar], lijst[ci]];
+        this._cfg.categories = lijst;
+        this._herbouw();
+      };
+      if (ci > 0) schuif.appendChild(this._knop(ed.moveUp, '', verplaats(ci - 1)));
+      if (ci < cats.length - 1) schuif.appendChild(this._knop(ed.moveDown, '', verplaats(ci + 1)));
+      if (schuif.childNodes.length) binnen.appendChild(schuif);
       const kop = (cat.name || ed.unnamed) + '  ·  ' + (auto
         ? ed.autoTiles
         : wachtrij ? ed.queueTiles : ((cat.tiles || []).length) + ' ' + ed.tiles.toLowerCase());

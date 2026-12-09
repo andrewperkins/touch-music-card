@@ -138,7 +138,9 @@
     "player_width": "Bredde på spilleren",
     "playerWidthHint": "Andel av kortet til spilleren, i to kolonner. 28 % er vanlig bredde.",
     "sourceQueue": "Køen til høyttaleren",
-    "queueTiles": "køen (mass_queue)"
+    "queueTiles": "køen (mass_queue)",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned"
   },
   "queue": {
     "empty": "Køen er tom.",

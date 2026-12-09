@@ -303,7 +303,9 @@ const TAAL = {
       "player_width": "Width of the player",
       "playerWidthHint": "Share of the card for the player, in two columns. 28% is the normal size.",
       "sourceQueue": "The queue of the speaker",
-      "queueTiles": "the queue (mass_queue)"
+      "queueTiles": "the queue (mass_queue)",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
     },
     "queue": {
       "empty": "The queue is empty.",
@@ -453,7 +455,9 @@ const TAAL = {
       "player_width": "Bredde på spilleren",
       "playerWidthHint": "Andel av kortet til spilleren, i to kolonner. 28 % er vanlig bredde.",
       "sourceQueue": "Køen til høyttaleren",
-      "queueTiles": "køen (mass_queue)"
+      "queueTiles": "køen (mass_queue)",
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned"
     },
     "queue": {
       "empty": "Køen er tom.",
@@ -603,7 +607,9 @@ const TAAL = {
       "player_width": "Breedte van de speler",
       "playerWidthHint": "Deel van de kaart voor de speler, bij twee kolommen. 28% is de gewone breedte.",
       "sourceQueue": "De wachtrij van de speaker",
-      "queueTiles": "de wachtrij (mass_queue)"
+      "queueTiles": "de wachtrij (mass_queue)",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag"
     },
     "queue": {
       "empty": "De wachtrij is leeg.",
@@ -3790,6 +3796,17 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
           this._herbouw();
         }));
       }
+      const schuif = document.createElement('div');
+      schuif.className = 'rij';
+      const verplaats = (naar) => () => {
+        const lijst = cats.slice();
+        [lijst[ci], lijst[naar]] = [lijst[naar], lijst[ci]];
+        this._cfg.categories = lijst;
+        this._herbouw();
+      };
+      if (ci > 0) schuif.appendChild(this._knop(ed.moveUp, '', verplaats(ci - 1)));
+      if (ci < cats.length - 1) schuif.appendChild(this._knop(ed.moveDown, '', verplaats(ci + 1)));
+      if (schuif.childNodes.length) binnen.appendChild(schuif);
       const kop = (cat.name || ed.unnamed) + '  ·  ' + (auto
         ? ed.autoTiles
         : wachtrij ? ed.queueTiles : ((cat.tiles || []).length) + ' ' + ed.tiles.toLowerCase());
