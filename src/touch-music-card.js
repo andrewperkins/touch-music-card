@@ -1329,10 +1329,25 @@ class MusicAssistantTouchCard extends HTMLElement {
     const bron = speelde && st.attributes
       ? { media: st.attributes.media_content_id || '', queue: st.attributes.active_queue || null }
       : null;
+    // The queue that moves along, from the song playing now, to show at once.
+    const meeWr = speelde && this._cfg.transfer_on_switch !== false && this._wr && this._wr.ent === oudEnt
+      ? this._wachtrijNu() : null;
     this._zone = i;
     this._opt = null;
     this._syncSpeler();
-    // A queue tab on screen switches to the new player's queue straight away.
+    // Up next and the queue tab show the new player at once: the queue that
+    // moves along with the music, or else the last one seen for that player.
+    // Fetching it again waits for the transfer, or it would fetch the old one.
+    const nieuwEnt = this._actief();
+    if (nieuwEnt !== oudEnt) {
+      this._wrNr = (this._wrNr || 0) + 1;
+      if (meeWr) {
+        this._wr = { ent: nieuwEnt, items: meeWr.toon, eersteSpeelt: meeWr.speelt };
+        this._wrSleutel = this._wrSleutelVan(nieuwEnt);
+      } else if (this._wrCache && this._wrCache[nieuwEnt]) {
+        this._wr = { ent: nieuwEnt, items: this._wrCache[nieuwEnt] };
+      }
+    }
     const cat = this._cats[this._cat];
     if (this._mode === 'home' && cat && cat.queue) this._tekenRechts();
     // So does the Up next bar while idle: Loading..., then the new player's queue.
@@ -2495,11 +2510,15 @@ class MusicAssistantTouchCard extends HTMLElement {
     if (!this._toontWachtrij() && !(this._rust && this._upNext())) return;
     if (!this._mqWachtrij()) return;
     const ent = this._actief();
-    const s = this._st(ent);
-    const sl = `${ent}|${(s && s.attributes.media_title) || ''}`;
+    const sl = this._wrSleutelVan(ent);
     if (sl === this._wrSleutel) return;
     this._wrSleutel = sl;
     this._wachtrijHaal(ent);
+  }
+
+  _wrSleutelVan(ent) {
+    const s = this._st(ent);
+    return `${ent}|${(s && s.attributes.media_title) || ''}`;
   }
 
   _mqWachtrij() {
@@ -2514,7 +2533,9 @@ class MusicAssistantTouchCard extends HTMLElement {
       service_data: { entity: ent }, return_response: true,
     }).then((r) => {
       const items = ((r && r.response) || {})[ent];
-      if (nr === this._wrNr) this._wr = { ent, items: Array.isArray(items) ? items : [] };
+      const lijst = Array.isArray(items) ? items : [];
+      (this._wrCache = this._wrCache || {})[ent] = lijst;
+      if (nr === this._wrNr) this._wr = { ent, items: lijst };
     }).catch((e) => {
       if (nr === this._wrNr) this._wr = { ent, items: [] };
       this._fout(e);
@@ -2547,6 +2568,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     // By media id first: a radio station's title is the song on air, not the station.
     let van = a.media_content_id ? items.findIndex((x) => x.media_content_id === a.media_content_id) : -1;
     if (van < 0 && a.media_title) van = items.findIndex((x) => x.media_title === a.media_title);
+    if (van < 0 && this._wr.eersteSpeelt) van = 0;
     return { toon: items.slice(Math.max(van, 0)), speelt: van >= 0 };
   }
 
