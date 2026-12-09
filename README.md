@@ -52,7 +52,7 @@ When the screen stands upright, the card puts the player on top: cover, title an
 
 ## Idle mode
 
-The card starts idle, and goes idle again after a minute without a touch. The player grows into the whole card, over a blurred backdrop in the colours of the cover, and the picker folds into a bar on the right (at the bottom when the screen stands upright). The bar shows what is coming up next from the queue, or a slim handle without [mass_queue](https://github.com/droans/mass_queue).
+The card starts idle, and goes idle again after a minute without a touch. The player grows into the whole card, over a blurred backdrop in the colours of the cover, and the picker folds into a bar on the right (at the bottom when the screen stands upright). The bar shows what is coming up next from the queue. When nothing is coming up, or without [mass_queue](https://github.com/droans/mass_queue), it is a slim handle instead.
 
 While idle the player keeps working: play, pause, skip, seek, volume and the speaker buttons do not bring the picker back. Only a touch on the bar does; a touch on Up next opens the picker on your Queue category, if you have one. Awake, the same blurred backdrop stays behind the player.
 

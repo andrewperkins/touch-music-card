@@ -3090,7 +3090,6 @@ class MusicAssistantTouchCard extends HTMLElement {
     if (!wrap) return;
     this._rust = true;
     wrap.classList.add('idle');
-    wrap.classList.toggle('noup', !this._upNext());
     this._wrSleutel = null;
     this._tekenRust();
     this._volgWachtrij();
@@ -3113,21 +3112,24 @@ class MusicAssistantTouchCard extends HTMLElement {
     if (!el) return;
     const t = this._taal();
     if (!this._rust) { el.innerHTML = ''; return; }
-    if (!this._upNext()) {
+    // Nothing coming up (an empty queue, or not fetched yet): the slim handle,
+    // the same as with Up next switched off.
+    let volgend = [];
+    if (this._upNext() && this._wr && this._wr.ent === this._actief()) {
+      const { toon, speelt } = this._wachtrijNu();
+      volgend = toon.slice(speelt ? 1 : 0, (speelt ? 1 : 0) + 4);
+    }
+    const wrap = this.shadowRoot.querySelector('.wrap');
+    if (wrap) wrap.classList.toggle('noup', !volgend.length);
+    if (!volgend.length) {
       el.innerHTML = `<button class="greep" data-act="wakker" aria-label="${esc(t.idle.open)}"><i></i></button>`;
       return;
     }
-    let rijen;
-    if (!this._wr || this._wr.ent !== this._actief()) rijen = `<div class="leeg">${esc(t.loading)}</div>`;
-    else {
-      const { toon, speelt } = this._wachtrijNu();
-      const volgend = toon.slice(speelt ? 1 : 0, (speelt ? 1 : 0) + 4);
-      rijen = volgend.length ? volgend.map((it) => {
-        const bron = VEILIG(it.media_image);
-        const img = bron ? `<img loading="lazy" alt="" src="${esc(KLEIN(bron))}">` : '<span class="ph"></span>';
-        return `<div class="ur">${img}<div><b>${esc(it.media_title)}</b><s>${esc(it.media_artist || '')}</s></div></div>`;
-      }).join('') : `<div class="leeg">${esc(t.queue.empty)}</div>`;
-    }
+    const rijen = volgend.map((it) => {
+      const bron = VEILIG(it.media_image);
+      const img = bron ? `<img loading="lazy" alt="" src="${esc(KLEIN(bron))}">` : '<span class="ph"></span>';
+      return `<div class="ur">${img}<div><b>${esc(it.media_title)}</b><s>${esc(it.media_artist || '')}</s></div></div>`;
+    }).join('');
     el.innerHTML = `<button class="upn" data-act="wakker" data-q="1">
       <div class="hd"><small>${esc(t.idle.upNext)}</small><span class="br">${esc(t.idle.browse)}</span></div>${rijen}</button>`;
   }
