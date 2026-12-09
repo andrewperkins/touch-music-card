@@ -142,7 +142,10 @@
     "queueTiles": "the queue (mass_queue)",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "in_progress": "Only books in progress"
+    "in_progress": "Only books in progress",
+    "idle_timeout": "Idle after",
+    "idle_up_next": "Show Up next while idle",
+    "idleHint": "Seconds without a touch before the player takes the card and the picker folds to a bar. 0 = never."
   },
   "queue": {
     "empty": "The queue is empty.",
@@ -150,5 +153,10 @@
     "up": "Move up",
     "down": "Move down",
     "remove": "Remove"
+  },
+  "idle": {
+    "upNext": "Up next",
+    "browse": "Browse",
+    "open": "Open the picker"
   }
 }

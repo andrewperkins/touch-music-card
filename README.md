@@ -50,6 +50,14 @@ When the screen stands upright, the card puts the player on top: cover, title an
 
 <img src="images/music-card-portrait.png" alt="The card on a tablet on the wall" width="380"> <img src="images/music-card-phone.png" alt="The card on a phone" width="300">
 
+## Idle mode
+
+After a minute without a touch the card goes idle. The player grows into the whole card, over a blurred backdrop in the colours of the cover, and the picker folds into a bar on the right (at the bottom when the screen stands upright). The bar shows what is coming up next from the queue, or a slim handle without [mass_queue](https://github.com/droans/mass_queue).
+
+While idle the player keeps working: play, pause, skip, seek, volume and the speaker buttons do not bring the picker back. Only a touch on the bar does; a touch on Up next opens the picker on your Queue category, if you have one. Awake, the same blurred backdrop stays behind the player.
+
+Set the time with `idle_timeout` (in seconds, `0` switches it off) and hide Up next with `idle_up_next: false`. Both are under *Display* in the editor.
+
 ## Does it need Spotify?
 
 No. The card talks to **Music Assistant**, not to a music service.
@@ -383,6 +391,8 @@ Prefer `library://` ids where you can. Those are Music Assistant's own library n
 | `volume_max` | `100` | The end of the slider, in percent. |
 | `volume_start` | — | Drop back to this percentage when starting above `volume_max`. Leave it out and the card never touches your volume on its own. |
 | `show_volume` | `true` | Set to `false` to hide the volume control, for example when the volume lives on an amplifier or a remote. |
+| `idle_timeout` | `60` | Seconds without a touch before the card goes idle: the player takes the card over a blurred backdrop of the cover, and the picker folds to a bar. `0` = never. See [Idle mode](#idle-mode). |
+| `idle_up_next` | `true` | While idle, show the next four songs of the queue in the bar. Needs mass_queue; set to `false` (or without mass_queue) for a slim handle instead. |
 | `limit` | `24` | Search results per type. |
 | `search_types` | all four | Which of track, album, artist, playlist can be searched. |
 | `tile_action` | `open` | `open` shows a tile's tracks, `play` starts it straight away. |

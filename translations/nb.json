@@ -142,7 +142,10 @@
     "queueTiles": "køen (mass_queue)",
     "moveUp": "Flytt opp",
     "moveDown": "Flytt ned",
-    "in_progress": "Bare bøker du er i gang med"
+    "in_progress": "Bare bøker du er i gang med",
+    "idle_timeout": "Hvile etter",
+    "idle_up_next": "Vis Neste i hvile",
+    "idleHint": "Sekunder uten berøring før spilleren fyller kortet og velgeren felles sammen til en stripe. 0 = aldri."
   },
   "queue": {
     "empty": "Køen er tom.",
@@ -150,5 +153,10 @@
     "up": "Flytt opp",
     "down": "Flytt ned",
     "remove": "Fjern"
+  },
+  "idle": {
+    "upNext": "Neste",
+    "browse": "Bla",
+    "open": "Åpne velgeren"
   }
 }

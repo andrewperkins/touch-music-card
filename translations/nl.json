@@ -142,7 +142,10 @@
     "queueTiles": "de wachtrij (mass_queue)",
     "moveUp": "Omhoog",
     "moveDown": "Omlaag",
-    "in_progress": "Alleen boeken waar je in bezig bent"
+    "in_progress": "Alleen boeken waar je in bezig bent",
+    "idle_timeout": "Rustig na",
+    "idle_up_next": "Toon Hierna in rust",
+    "idleHint": "Seconden zonder aanraking voordat de speler de kaart vult en de keuze inklapt tot een balk. 0 = nooit."
   },
   "queue": {
     "empty": "De wachtrij is leeg.",
@@ -150,5 +153,10 @@
     "up": "Omhoog",
     "down": "Omlaag",
     "remove": "Verwijderen"
+  },
+  "idle": {
+    "upNext": "Hierna",
+    "browse": "Bladeren",
+    "open": "Open de keuzelijst"
   }
 }

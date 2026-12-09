@@ -307,7 +307,10 @@ const TAAL = {
       "queueTiles": "the queue (mass_queue)",
       "moveUp": "Move up",
       "moveDown": "Move down",
-      "in_progress": "Only books in progress"
+      "in_progress": "Only books in progress",
+      "idle_timeout": "Idle after",
+      "idle_up_next": "Show Up next while idle",
+      "idleHint": "Seconds without a touch before the player takes the card and the picker folds to a bar. 0 = never."
     },
     "queue": {
       "empty": "The queue is empty.",
@@ -315,6 +318,11 @@ const TAAL = {
       "up": "Move up",
       "down": "Move down",
       "remove": "Remove"
+    },
+    "idle": {
+      "upNext": "Up next",
+      "browse": "Browse",
+      "open": "Open the picker"
     }
   },
   "nb": {
@@ -461,7 +469,10 @@ const TAAL = {
       "queueTiles": "køen (mass_queue)",
       "moveUp": "Flytt opp",
       "moveDown": "Flytt ned",
-      "in_progress": "Bare bøker du er i gang med"
+      "in_progress": "Bare bøker du er i gang med",
+      "idle_timeout": "Hvile etter",
+      "idle_up_next": "Vis Neste i hvile",
+      "idleHint": "Sekunder uten berøring før spilleren fyller kortet og velgeren felles sammen til en stripe. 0 = aldri."
     },
     "queue": {
       "empty": "Køen er tom.",
@@ -469,6 +480,11 @@ const TAAL = {
       "up": "Flytt opp",
       "down": "Flytt ned",
       "remove": "Fjern"
+    },
+    "idle": {
+      "upNext": "Neste",
+      "browse": "Bla",
+      "open": "Åpne velgeren"
     }
   },
   "nl": {
@@ -615,7 +631,10 @@ const TAAL = {
       "queueTiles": "de wachtrij (mass_queue)",
       "moveUp": "Omhoog",
       "moveDown": "Omlaag",
-      "in_progress": "Alleen boeken waar je in bezig bent"
+      "in_progress": "Alleen boeken waar je in bezig bent",
+      "idle_timeout": "Rustig na",
+      "idle_up_next": "Toon Hierna in rust",
+      "idleHint": "Seconden zonder aanraking voordat de speler de kaart vult en de keuze inklapt tot een balk. 0 = nooit."
     },
     "queue": {
       "empty": "De wachtrij is leeg.",
@@ -623,6 +642,11 @@ const TAAL = {
       "up": "Omhoog",
       "down": "Omlaag",
       "remove": "Verwijderen"
+    },
+    "idle": {
+      "upNext": "Hierna",
+      "browse": "Bladeren",
+      "open": "Open de keuzelijst"
     }
   }
 };
@@ -1142,6 +1166,70 @@ ha-icon { pointer-events:none; }
     width:var(--cvt); height:var(--cvt); aspect-ratio:auto; }
   .wrap.groei:not(.staand) .np .glow { width:calc(var(--cvt) + 12px); height:calc(var(--cvt) + 12px);
     aspect-ratio:auto; margin:-6px 0 calc(-6px - var(--cvt)); }
+}
+/* ---------- idle: the player grows, the picker folds to a bar ----------
+   The backdrop is the cover, blurred, behind the player; idle it spreads over
+   the whole card (the card's rounded edge clips it). */
+.left { position:relative; isolation:isolate; }
+.left > .bdw { max-width:none; }
+.bdw { display:none; position:absolute; z-index:-1; top:-20px; bottom:-20px; left:-20px; right:-18px;
+       overflow:hidden; pointer-events:none; }
+.wrap.metbd .bdw { display:block; }
+.bd { position:absolute; inset:-60px; background-size:cover; background-position:center;
+      filter:blur(60px) saturate(1.4); opacity:.9; }
+.bdw::after { content:''; position:absolute; inset:0;
+              background:radial-gradient(ellipse at 40% 40%, rgba(0,0,0,.15), rgba(0,0,0,.5)); }
+.wrap.staand .bdw { left:50%; right:auto; width:200cqw; margin-left:-100cqw; bottom:-7px; }
+.wrap.idle .bdw { right:-2000px; bottom:-2000px; }
+/* On the backdrop the text is light, whatever the theme. */
+.wrap.metbd .left, .wrap.idle.metbd .idlebar {
+  --zacht:rgba(255,255,255,.75); --flauw:rgba(255,255,255,.58); --ov1:rgba(0,0,0,.2);
+  --ov2:rgba(255,255,255,.18); --primary-text-color:#fff; color:#fff; }
+.wrap.metbd .np .glow { display:none; }
+.wrap.metbd .np .ctr button.hoofd { background:#fff; color:#111; }
+.wrap.metbd .slider .fill { background:#fff; }
+.idlebar { display:none; }
+.wrap.idle #right { display:none; }
+.wrap.idle .scheiding { visibility:hidden; }
+.wrap.idle .idlebar { display:block; position:relative; z-index:1; min-width:0; min-height:0;
+                      animation:rustIn .5s ease; }
+@keyframes rustIn { from { opacity:0; transform:translateX(24px); } }
+@media (prefers-reduced-motion: reduce) { .wrap.idle .idlebar { animation:none; } }
+.idlebar .upn { display:flex; flex-direction:column; gap:6px; width:100%; height:100%;
+                text-align:left; align-items:stretch; justify-content:flex-start; overflow:hidden; }
+.idlebar .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.idlebar small { font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--flauw); }
+.idlebar .br { font-size:12px; font-weight:600; padding:6px 10px; border-radius:9px; background:var(--ov2); }
+.idlebar .ur { display:flex; align-items:center; gap:9px; padding:5px; border-radius:9px;
+               background:var(--ov1); min-width:0; }
+.idlebar .ur img, .idlebar .ur .ph { width:36px; height:36px; border-radius:6px; flex:0 0 auto;
+               object-fit:cover; background:var(--ov2); }
+.idlebar .ur > div { min-width:0; }
+.idlebar .ur b, .idlebar .ur s { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.idlebar .ur b { font-size:12px; font-weight:600; }
+.idlebar .ur s { text-decoration:none; font-size:10.5px; color:var(--flauw); }
+.idlebar .leeg { font-size:12px; color:var(--flauw); padding:8px 2px; }
+.idlebar .greep { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+.idlebar .greep i { display:block; width:4px; height:56px; border-radius:9px; background:var(--zacht); }
+.wrap.staand .idlebar .upn { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px;
+                             height:auto; align-content:start; }
+.wrap.staand .idlebar .hd, .wrap.staand .idlebar .leeg { grid-column:1 / -1; }
+.wrap.staand .idlebar .ur { flex-direction:column; align-items:stretch; gap:4px; }
+.wrap.staand .idlebar .ur img, .wrap.staand .idlebar .ur .ph { width:100%; height:40px; }
+.wrap.staand .idlebar .greep { height:36px; }
+.wrap.staand .idlebar .greep i { width:56px; height:4px; }
+@container (min-width: 401px) {
+  /* Bigger volume buttons in two columns: they are the touch control. */
+  .wrap:not(.staand) .volrow > button.vk { width:40px; height:40px; border-radius:999px; background:var(--ov1); }
+  .wrap.idle:not(.staand) { grid-template-columns:minmax(0,1fr) 1px 180px;
+    --cvi:clamp(168px, calc(var(--mc-h, 556px) - 310px), 320px); }
+  .wrap.idle.noup:not(.staand) { grid-template-columns:minmax(0,1fr) 1px 28px; }
+  .wrap.idle:not(.staand) .left { align-items:center; }
+  .wrap.idle:not(.staand) .left > *:not(.bdw) { width:min(100%, 480px); }
+  .wrap.idle:not(.staand) .np .art, .wrap.idle:not(.staand) .np .leegart {
+    width:var(--cvi); height:var(--cvi); aspect-ratio:auto; }
+  .wrap.idle:not(.staand) .np .t { font-size:22px; }
+  .wrap.idle:not(.staand) .np .a { font-size:14px; }
 }
 /* Artiestpagina */
   .kop .rond { flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--ov1,rgba(255,255,255,.08));
@@ -2419,6 +2507,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="schaal">
       <div class="wrap" style="--mc-h:${h};--zn:${this._zoneLijst().length}">
         <div class="col left">
+          <div class="bdw"><div class="bd" id="bd"></div></div>
           <div class="zones" id="zones"></div>
           <div class="np" id="np"></div>
           <div class="volrow">
@@ -2435,6 +2524,7 @@ class MusicAssistantTouchCard extends HTMLElement {
         </div>
         <div class="scheiding"></div>
         <div class="col right" id="right"></div>
+        <div class="idlebar" id="idlebar"></div>
       </div></div>`;
     this._pasLayout();
     if (!this._staandLuister && window.matchMedia) {
@@ -2445,8 +2535,10 @@ class MusicAssistantTouchCard extends HTMLElement {
     this._tekenLinks();
     this._tekenRechts();
     clearInterval(this._tikTimer);
+    this._aangeraakt = Date.now();
     this._tikTimer = setInterval(() => {
       if (document.hidden) return; // a screen that is off or a tab in the background
+      this._rustCheck();
       this._toonVoortgang(); this._pasTegels(); this._toonRail(); this._pasHoes();
     }, 1000);
     // The theme is measured again only when it changes, so also once the card
@@ -2493,6 +2585,9 @@ class MusicAssistantTouchCard extends HTMLElement {
       ev.stopPropagation();
       img.src = location.origin + u.pathname + u.search;
     }, true);
+    // Any touch or key counts as use: the idle clock starts again.
+    ['pointerdown', 'keydown'].forEach((e) =>
+      this.shadowRoot.addEventListener(e, () => { this._aangeraakt = Date.now(); }, true));
     this.shadowRoot.addEventListener('pointerdown', (ev) => {
       const t = ev.composedPath().find((n) => n.dataset && n.dataset.act);
       if (t && (t.dataset.act === 'op' || t.dataset.act === 'neer')) {
@@ -2599,6 +2694,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     else if (a === 'naarzoek') { this._mode = 'zoek'; this._kbd = this._schermtoetsen; this._tekenRechts(); }
     else if (a === 'home') { this._mode = 'home'; this._tekenRechts(); }
     else if (a === 'cat') { this._cat = i; this._mode = 'home'; this._wrSleutel = null; this._tekenRechts(); }
+    else if (a === 'wakker') this._wakker(t.dataset.q === '1');
     else if (a === 'wspeel') this._wachtrijDoe('play_queue_item', i, t);
     else if (a === 'wop') this._wachtrijDoe('move_queue_item_up', i, t);
     else if (a === 'wneer') this._wachtrijDoe('move_queue_item_down', i, t);
@@ -2884,8 +2980,8 @@ class MusicAssistantTouchCard extends HTMLElement {
   // Fetched again when the playing track or speaker changes, when the tab is
   // tapped and after every change made here. Drawing never waits for it.
   _volgWachtrij() {
-    const cat = (this._cats || [])[this._cat];
-    if (this._mode !== 'home' || !cat || !cat.queue || !this._mqWachtrij()) return;
+    if (!this._toontWachtrij() && !(this._rust && this._upNext())) return;
+    if (!this._mqWachtrij()) return;
     const ent = this._actief();
     const s = this._st(ent);
     const sl = `${ent}|${(s && s.attributes.media_title) || ''}`;
@@ -2911,8 +3007,9 @@ class MusicAssistantTouchCard extends HTMLElement {
       if (nr === this._wrNr) this._wr = { ent, items: [] };
       this._fout(e);
     }).then(() => {
-      const cat = this._cats[this._cat];
-      if (nr === this._wrNr && this.isConnected && this._mode === 'home' && cat && cat.queue) this._tekenRechts();
+      if (nr !== this._wrNr || !this.isConnected) return;
+      if (this._toontWachtrij()) this._tekenRechts();
+      if (this._rust) this._tekenRust();
     });
   }
 
@@ -2931,18 +3028,89 @@ class MusicAssistantTouchCard extends HTMLElement {
     this._wachtrijHaal(ent);
   }
 
+  // The queue from the song playing now: mass_queue also returns what already played.
+  _wachtrijNu() {
+    const s = this._st(this._wr.ent);
+    const titel = s && s.attributes.media_title;
+    const items = this._wr.items;
+    const van = titel ? items.findIndex((x) => x.media_title === titel) : -1;
+    return { toon: items.slice(Math.max(van, 0)), speelt: van >= 0 };
+  }
+
+  _toontWachtrij() {
+    const cat = (this._cats || [])[this._cat];
+    return this._mode === 'home' && !!cat && cat.queue === true;
+  }
+
+  // ---------- idle ----------
+  //
+  // After idle_timeout seconds without a touch (default 60, 0 = never) the
+  // player takes the card and the picker folds to a bar: Up next from the
+  // queue, or a slim handle without mass_queue or with idle_up_next: false.
+  // The player keeps working; only a touch on the bar brings the picker back.
+  _rustSec() {
+    if (this._cfg.idle_timeout == null) return 60;
+    const n = Number(this._cfg.idle_timeout);
+    return n > 0 ? n : 0;
+  }
+
+  _upNext() { return this._cfg.idle_up_next !== false && this._mqWachtrij(); }
+
+  _rustCheck() {
+    const sec = this._rustSec();
+    if (!sec || this._rust || Date.now() - (this._aangeraakt || 0) < sec * 1000) return;
+    const wrap = this.shadowRoot && this.shadowRoot.querySelector('.wrap');
+    if (!wrap) return;
+    this._rust = true;
+    wrap.classList.add('idle');
+    wrap.classList.toggle('noup', !this._upNext());
+    this._wrSleutel = null;
+    this._tekenRust();
+    this._volgWachtrij();
+  }
+
+  _wakker(naarWachtrij) {
+    const wrap = this.shadowRoot && this.shadowRoot.querySelector('.wrap');
+    this._rust = false;
+    this._aangeraakt = Date.now();
+    if (wrap) wrap.classList.remove('idle', 'noup');
+    this._tekenRust();
+    const q = naarWachtrij ? this._cats.findIndex((c) => c.queue === true) : -1;
+    if (q >= 0) { this._cat = q; this._mode = 'home'; this._wrSleutel = null; }
+    this._tegelSleutel = null;
+    this._tekenRechts();
+  }
+
+  _tekenRust() {
+    const el = this.shadowRoot && this.shadowRoot.getElementById('idlebar');
+    if (!el) return;
+    const t = this._taal();
+    if (!this._rust) { el.innerHTML = ''; return; }
+    if (!this._upNext()) {
+      el.innerHTML = `<button class="greep" data-act="wakker" aria-label="${esc(t.idle.open)}"><i></i></button>`;
+      return;
+    }
+    let rijen;
+    if (!this._wr || this._wr.ent !== this._actief()) rijen = `<div class="leeg">${esc(t.loading)}</div>`;
+    else {
+      const { toon, speelt } = this._wachtrijNu();
+      const volgend = toon.slice(speelt ? 1 : 0, (speelt ? 1 : 0) + 4);
+      rijen = volgend.length ? volgend.map((it) => {
+        const bron = VEILIG(it.media_image);
+        const img = bron ? `<img loading="lazy" alt="" src="${esc(KLEIN(bron))}">` : '<span class="ph"></span>';
+        return `<div class="ur">${img}<div><b>${esc(it.media_title)}</b><s>${esc(it.media_artist || '')}</s></div></div>`;
+      }).join('') : `<div class="leeg">${esc(t.queue.empty)}</div>`;
+    }
+    el.innerHTML = `<button class="upn" data-act="wakker" data-q="1">
+      <div class="hd"><small>${esc(t.idle.upNext)}</small><span class="br">${esc(t.idle.browse)}</span></div>${rijen}</button>`;
+  }
+
   _wachtrijHtml() {
     const t = this._taal();
     if (!this._mqWachtrij()) return `<div class="leeg">${esc(t.queue.needsMassQueue)}</div>`;
     if (!this._wr || this._wr.ent !== this._actief()) return `<div class="leeg">${esc(t.loading)}</div>`;
-    const s = this._st(this._wr.ent);
-    const titel = s && s.attributes.media_title;
-    const items = this._wr.items;
-    // mass_queue also returns what already played: start at what plays now.
-    let van = titel ? items.findIndex((x) => x.media_title === titel) : -1;
-    const speelt = van >= 0;
-    if (!speelt) van = 0;
-    const toon = this._wrToon = items.slice(van);
+    const { toon, speelt } = this._wachtrijNu();
+    this._wrToon = toon;
     if (!toon.length) return `<div class="leeg">${esc(t.queue.empty)}</div>`;
     const laatste = toon.length - 1;
     const knop = (act, i, ic, uit, label) =>
@@ -3260,6 +3428,11 @@ class MusicAssistantTouchCard extends HTMLElement {
       pic.split('&cache=')[0].replace(/([?&])token=[^&]*/, '$1'), a.shuffle, a.repeat, a.media_duration].join('|');
     if (sig === this._npSig) { this._toonVoortgang(); return; }
     this._npSig = sig;
+    const metBd = !!(pic && !nietMA);
+    const bd = sr.getElementById('bd');
+    if (bd) bd.style.backgroundImage = metBd ? `url("${String(pic).replace(/["\\]/g, encodeURIComponent)}")` : '';
+    const wrapEl = sr.querySelector('.wrap');
+    if (wrapEl) wrapEl.classList.toggle('metbd', metBd);
     // Speelt het ergens anders dan op de gekozen zone? Laat zien waar.
     // Always draw the "playing on" line, the artist line and the progress bar,
     // empty when there is nothing to show. In two columns they keep their room,
@@ -3391,7 +3564,7 @@ const ED_LABEL = { radio_mode: 'radio', vullen: 'tilesFrom' };
 // Hint line under a field in the editor. Only for the fields where a new user
 // has nothing to go on - the media id above all: it is a plain text box and
 // nothing on screen says what belongs in it or where to find it.
-const ED_HINT = { uri: 'uriHint', scale: 'scaleHint', player_width: 'playerWidthHint' };
+const ED_HINT = { uri: 'uriHint', scale: 'scaleHint', player_width: 'playerWidthHint', idle_timeout: 'idleHint' };
 
 class MusicAssistantTouchCardEditor extends HTMLElement {
   constructor() {
@@ -3561,6 +3734,8 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
         { name: 'player_width', selector: { number: { min: 15, max: 50, step: 1, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'fill', selector: { boolean: {} } },
         { name: 'arrows', selector: { boolean: {} } },
+        { name: 'idle_timeout', selector: { number: { min: 0, max: 3600, step: 5, mode: 'box', unit_of_measurement: 's' } } },
+        { name: 'idle_up_next', selector: { boolean: {} } },
         { name: 'language', selector: { select: { mode: 'dropdown', options: [
           { value: '', label: ed.followHa },
           ...Object.keys(TAAL).map((k) => ({ value: k, label: TAAL[k].languageName })),
@@ -3574,6 +3749,8 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
         player_width: c.player_width == null ? 28 : c.player_width,
         fill: c.fill === true,
         arrows: c.arrows !== false,
+        idle_timeout: c.idle_timeout == null ? 60 : c.idle_timeout,
+        idle_up_next: c.idle_up_next !== false,
         language: c.language || '',
       },
       (v) => {
@@ -3591,6 +3768,9 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
         else delete this._cfg.player_width;
         if (v.fill) this._cfg.fill = true; else delete this._cfg.fill;
         this._cfg.arrows = !!v.arrows;
+        if (v.idle_timeout == null || v.idle_timeout === '' || Number(v.idle_timeout) === 60) delete this._cfg.idle_timeout;
+        else this._cfg.idle_timeout = Number(v.idle_timeout);
+        if (v.idle_up_next === false) this._cfg.idle_up_next = false; else delete this._cfg.idle_up_next;
         if (v.language) this._cfg.language = v.language; else delete this._cfg.language;
         this._melden();
       }
