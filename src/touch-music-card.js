@@ -805,11 +805,8 @@ class MusicAssistantTouchCard extends HTMLElement {
       if (!id.startsWith('media_player.')) continue;
       const a = st[id].attributes || {};
       if (!a.mass_player_type) continue;
-      uit.push({
-        name: a.friendly_name || id,
-        entity: id,
-        icon: a.mass_player_type === 'group' ? 'groep' : 'speaker',
-      });
+      // No icon: the button shows the player's name.
+      uit.push({ name: a.friendly_name || id, entity: id });
     }
     this._zones = uit.length ? uit : [{ name: 'Speler', entity: '', icon: 'speaker' }];
     return this._zones;
