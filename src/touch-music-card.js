@@ -824,7 +824,7 @@ class MusicAssistantTouchCard extends HTMLElement {
 
   _bronSleutel(b) {
     return [b.media_type || 'playlist', b.order_by || '', b.favorite ? 1 : 0,
-      b.search || '', b.limit || 24].join('|');
+      b.search || '', b.limit || 24, b.in_progress ? 1 : 0].join('|');
   }
 
   // Every library answer also feeds the cover index, so a hand-made tile that
@@ -844,7 +844,8 @@ class MusicAssistantTouchCard extends HTMLElement {
     const data = {
       config_entry_id: this._cfg.config_entry_id,
       media_type: b.media_type || 'playlist',
-      limit: Math.min(b.limit || 24, BIB_MAX),
+      // In progress is filtered here afterwards, so ask for all of them.
+      limit: b.in_progress ? BIB_MAX : Math.min(b.limit || 24, BIB_MAX),
     };
     if (b.order_by) data.order_by = b.order_by;
     if (b.favorite) data.favorite = true;
@@ -855,9 +856,10 @@ class MusicAssistantTouchCard extends HTMLElement {
       service: 'get_library',
       service_data: data,
       return_response: true,
-    }).then((r) => {
-      const items = ((r && r.response) || {}).items || [];
+    }).then(async (r) => {
+      let items = ((r && r.response) || {}).items || [];
       this._onthoudBeeld(items);
+      if (b.in_progress) items = (await this._bezigeBoeken(items)).slice(0, b.limit || 24);
       this._bron[s] = { tijd: Date.now(), items };
       delete this._bezigBron[s];
       return items;
@@ -871,6 +873,20 @@ class MusicAssistantTouchCard extends HTMLElement {
     });
     this._bezigBron[s] = p;
     return p;
+  }
+
+  // get_library does not say how far you are in a book, so ask Music Assistant
+  // itself (mass_queue, or the add-on for an admin) and keep the books that are
+  // started and not finished, most recently played first.
+  // shortcut: reads at most 500 library audiobooks; page through them if a library is bigger.
+  async _bezigeBoeken(items) {
+    let boeken;
+    try {
+      boeken = await this._maCmd('music/audiobooks/library_items', { limit: BIB_MAX }, 30000);
+    } catch (e) { return items; } // no route to Music Assistant: show them all rather than none
+    const bezig = new Set((Array.isArray(boeken) ? boeken : [])
+      .filter((x) => x.resume_position_ms > 0 && !x.fully_played).map((x) => x.uri));
+    return items.filter((it) => bezig.has(it.uri));
   }
 
   // Work out what is still missing and fetch it, once, in parallel.
@@ -1387,7 +1403,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     const uri = it.uri || it.media_content_id;
     if (!uri) return;
     const soort = (uri.split('://')[1] || '').split('/')[0];
-    if (soort === 'track' || soort === 'radio') { this._speel(uri, false, el); return; }
+    if (soort === 'track' || soort === 'radio' || soort === 'audiobook') { this._speel(uri, false, el); return; }
     this._bezig = true;
     this._terug = terug || 'zoek';
     this._detTitel = it.name || it.title || '';
@@ -3267,7 +3283,7 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
               { name: 'media_type', selector: { select: { mode: 'dropdown', options: [
                 { value: 'playlist', label: sn.playlist }, { value: 'album', label: sn.album },
                 { value: 'artist', label: sn.artist }, { value: 'track', label: sn.track },
-                { value: 'radio', label: sn.radio },
+                { value: 'radio', label: sn.radio }, { value: 'audiobook', label: sn.audiobook },
               ] } } },
               { name: 'count', selector: { number: { min: 1, max: 100, step: 1, mode: 'box' } } },
             ] },
@@ -3278,6 +3294,7 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
               { value: 'random', label: ed.orderRandom },
             ] } } },
             { name: 'favorite', selector: { boolean: {} } },
+            ...(br.media_type === 'audiobook' ? [{ name: 'in_progress', selector: { boolean: {} } }] : []),
             { name: 'play', selector: { boolean: {} } },
           ],
           {
@@ -3285,17 +3302,21 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
             count: br.limit == null ? 12 : br.limit,
             order_by: br.order_by || '',
             favorite: br.favorite === true,
+            in_progress: br.in_progress === true,
             play: br.play === true,
           },
           (v) => {
             const bron = { media_type: v.media_type, limit: v.count || 12 };
             if (v.order_by) bron.order_by = v.order_by;
             if (v.favorite) bron.favorite = true;
+            if (v.in_progress && v.media_type === 'audiobook') bron.in_progress = true;
             if (v.play) bron.play = true;
             const lijst = (this._cfg.categories || []).slice();
             lijst[ci] = Object.assign({}, lijst[ci], { source: bron });
             this._cfg.categories = lijst;
-            this._melden();
+            // The in-progress switch only exists for audiobooks.
+            if ((v.media_type === 'audiobook') !== (br.media_type === 'audiobook')) this._herbouw();
+            else this._melden();
           }
         ));
       }

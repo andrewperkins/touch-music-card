@@ -5,7 +5,8 @@
     "album": "Album",
     "artist": "Artister",
     "playlist": "Spillelister",
-    "radio": "Radiostasjoner"
+    "radio": "Radiostasjoner",
+    "audiobook": "Lydbøker"
   },
   "searchPlaceholder": "Søk etter artist, album eller spor",
   "showKeys": "TASTER",
@@ -140,7 +141,8 @@
     "sourceQueue": "Køen til høyttaleren",
     "queueTiles": "køen (mass_queue)",
     "moveUp": "Flytt opp",
-    "moveDown": "Flytt ned"
+    "moveDown": "Flytt ned",
+    "in_progress": "Bare bøker du er i gang med"
   },
   "queue": {
     "empty": "Køen er tom.",

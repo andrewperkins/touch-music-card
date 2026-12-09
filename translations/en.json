@@ -5,7 +5,8 @@
     "album": "Albums",
     "artist": "Artists",
     "playlist": "Playlists",
-    "radio": "Radio stations"
+    "radio": "Radio stations",
+    "audiobook": "Audiobooks"
   },
   "searchPlaceholder": "Search artist, album or track",
   "showKeys": "KEYS",
@@ -140,7 +141,8 @@
     "sourceQueue": "The queue of the speaker",
     "queueTiles": "the queue (mass_queue)",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "in_progress": "Only books in progress"
   },
   "queue": {
     "empty": "The queue is empty.",

@@ -297,6 +297,22 @@ The card asks `music_assistant.get_library` and shows what comes back, cover art
 
 A source category has no `tiles` of its own, and you cannot reorder it — that is the trade you make for it staying current.
 
+### Audiobooks
+
+Pick *Audiobooks* as the kind, and switch on *Only books in progress* to see just the books you started and did not finish:
+
+```yaml
+categories:
+  - name: Continue listening
+    source:
+      media_type: audiobook
+      in_progress: true
+      order_by: last_played_desc
+      limit: 12
+```
+
+Tap a book and it plays from where you left off. Music Assistant's Home Assistant actions do not say how far you are in a book, so the in-progress filter asks Music Assistant directly. That needs [mass_queue](https://github.com/droans/mass_queue) (or an admin user with Music Assistant as an app). Without it the category shows all your audiobooks.
+
 ### The queue
 
 A third kind of category shows what is coming up on the speaker that plays. In the editor pick *The queue of the speaker*, or in YAML:

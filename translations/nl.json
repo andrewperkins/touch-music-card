@@ -5,7 +5,8 @@
     "album": "Albums",
     "artist": "Artiesten",
     "playlist": "Playlists",
-    "radio": "Radiozenders"
+    "radio": "Radiozenders",
+    "audiobook": "Luisterboeken"
   },
   "searchPlaceholder": "Zoek artiest, album of nummer",
   "showKeys": "TOETSEN",
@@ -140,7 +141,8 @@
     "sourceQueue": "De wachtrij van de speaker",
     "queueTiles": "de wachtrij (mass_queue)",
     "moveUp": "Omhoog",
-    "moveDown": "Omlaag"
+    "moveDown": "Omlaag",
+    "in_progress": "Alleen boeken waar je in bezig bent"
   },
   "queue": {
     "empty": "De wachtrij is leeg.",
