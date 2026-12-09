@@ -785,6 +785,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     }
     this._cfg = config;
     this._cats = config.categories || [];
+    this._kijk = null;
     // keyboard: true  -> eigen schermtoetsenbord (Nest Hub, kiosk)
     // keyboard: false -> gewoon tekstveld met het toetsenbord van het apparaat
     this._schermtoetsen = config.keyboard !== false;
@@ -956,10 +957,33 @@ class MusicAssistantTouchCard extends HTMLElement {
     const vorige = this._hass;
     this._hass = hass;
     if (eerste || !this.shadowRoot.firstChild) this._bouw();
+    else if (this._zelfde(vorige, hass)) return;
     else this._volgBeelden(vorige);
-    this._pasThemaToe();
+    if (eerste || !vorige || vorige.themes !== hass.themes) this._pasThemaToe();
     this._syncSpeler();
     this._volgWachtrij();
+  }
+
+  // Home Assistant hands over a new hass on every state change in the house.
+  // Most are lights and sensors this card never shows, so skip those: only the
+  // media players, the volume entities and the tile pictures matter.
+  // An optimistic play/pause still waiting for its timeout always goes through.
+  _zelfde(v, h) {
+    if (!v || this._opt || v.themes !== h.themes || v.language !== h.language
+      || v.services !== h.services || v.user !== h.user) return false;
+    for (const e of this._kijkLijst(h)) if (v.states[e] !== h.states[e]) return false;
+    return true;
+  }
+
+  // shortcut: the list of watched entities is rebuilt once a minute, so a media
+  // player added to Home Assistant shows up after at most a minute.
+  _kijkLijst(h) {
+    if (this._kijk && Date.now() - this._kijk.tijd < 60000) return this._kijk.ids;
+    const ids = new Set(Object.keys(h.states).filter((id) => id.startsWith('media_player.')));
+    for (const z of (this._cfg && this._cfg.zones) || []) if (z.volume) ids.add(z.volume);
+    for (const c of this._cats || []) for (const t of c.tiles || []) if (t.image_entity) ids.add(t.image_entity);
+    this._kijk = { tijd: Date.now(), ids: [...ids] };
+    return this._kijk.ids;
   }
 
   // Measure the background the theme gives the card and switch the overlay colours
@@ -1951,8 +1975,12 @@ class MusicAssistantTouchCard extends HTMLElement {
     this._tekenRechts();
     clearInterval(this._tikTimer);
     this._tikTimer = setInterval(() => {
+      if (document.hidden) return; // a screen that is off or a tab in the background
       this._toonVoortgang(); this._pasTegels(); this._toonRail(); this._pasHoes();
     }, 1000);
+    // The theme is measured again only when it changes, so also once the card
+    // has settled on the page and its styles are known.
+    [0, 400, 1500].forEach((t) => setTimeout(() => this._pasThemaToe(), t));
     if (vul) {
       // Measure when the page has settled, not every second: scrolling moves the
       // card's top, and re-measuring then made the card grow under your finger.
