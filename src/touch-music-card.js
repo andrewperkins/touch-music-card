@@ -2542,10 +2542,11 @@ class MusicAssistantTouchCard extends HTMLElement {
 
   // The queue from the song playing now: mass_queue also returns what already played.
   _wachtrijNu() {
-    const s = this._st(this._wr.ent);
-    const titel = s && s.attributes.media_title;
+    const a = (this._st(this._wr.ent) || {}).attributes || {};
     const items = this._wr.items;
-    const van = titel ? items.findIndex((x) => x.media_title === titel) : -1;
+    // By media id first: a radio station's title is the song on air, not the station.
+    let van = a.media_content_id ? items.findIndex((x) => x.media_content_id === a.media_content_id) : -1;
+    if (van < 0 && a.media_title) van = items.findIndex((x) => x.media_title === a.media_title);
     return { toon: items.slice(Math.max(van, 0)), speelt: van >= 0 };
   }
 
