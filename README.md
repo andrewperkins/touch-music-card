@@ -500,7 +500,7 @@ I would really like to hear what you think of it. Are you using it, and on what?
 
 Be aware that I do not maintain it actively. I work on it now and then when I have time, so an answer or a fix can take a while. Pull requests are welcome and I will look at them, and you are free to fork it and make it your own without asking.
 
-What you install is still one file. The source is kept almost the same way: `src/touch-music-card.js` holds all the code, and only the interface texts live apart in `translations/`, one JSON file per language. A tiny script, `build.mjs`, puts them together into `touch-music-card.js`. It needs nothing but Node — no npm packages, no bundler, no TypeScript — and a GitHub Action runs it on every push, so you never have to. Do not edit `touch-music-card.js` in the root directly: your change would be overwritten on the next build.
+What you install is still one file. The source is kept almost the same way: `src/touch-music-card.js` holds all the code, and only the interface texts live apart in `translations/`, one JSON file per language. A tiny script, `build.mjs`, puts them together into `touch-music-card.js`. It needs nothing but Node — no npm packages, no bundler, no TypeScript. Run `node build.mjs` after every change and commit the rebuilt file with it. Do not edit `touch-music-card.js` in the root directly: your change would be overwritten on the next build.
 
 ## Translations
 

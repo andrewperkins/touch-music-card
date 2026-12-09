@@ -1,5 +1,5 @@
 // GENERATED FILE - do not edit. Edit src/touch-music-card.js and translations/*.json,
-// then run `node build.mjs` (a GitHub Action does this on every push to main).
+// then run `node build.mjs`.
 
 // touch-music-card
 //

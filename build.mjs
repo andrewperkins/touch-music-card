@@ -4,8 +4,8 @@
 //   node build.mjs --check   only check: fail if a translation file is broken
 //                            or the committed touch-music-card.js is out of date
 //
-// No dependencies, plain Node 18+. A GitHub Action runs this on every push to
-// main, so contributors only need to add or edit a file in translations/.
+// No dependencies, plain Node 18+. Run it after every change to src/ or
+// translations/, and commit the rebuilt touch-music-card.js with it.
 import fs from 'fs';
 
 const SRC = 'src/touch-music-card.js';
@@ -50,7 +50,7 @@ if (fout) process.exit(1);
 const src = fs.readFileSync(SRC, 'utf8');
 if (!src.includes('__TRANSLATIONS__')) { console.error(`${SRC} has no __TRANSLATIONS__ placeholder`); process.exit(1); }
 const kop = '// GENERATED FILE - do not edit. Edit src/touch-music-card.js and translations/*.json,\n'
-  + '// then run `node build.mjs` (a GitHub Action does this on every push to main).\n\n';
+  + '// then run `node build.mjs`.\n\n';
 const uit = kop + src.replace('__TRANSLATIONS__', JSON.stringify(talen, null, 2));
 
 if (check) {
