@@ -2062,12 +2062,14 @@ class MusicAssistantTouchCard extends HTMLElement {
     this._tekenLinks();
     this._tekenRechts();
     clearInterval(this._tikTimer);
-    this._aangeraakt = Date.now();
+    // The card starts idle: the player first, the picker one touch away.
+    this._aangeraakt = 0;
     this._tikTimer = setInterval(() => {
       if (document.hidden) return; // a screen that is off or a tab in the background
       this._rustCheck();
       this._toonVoortgang(); this._pasTegels(); this._toonRail(); this._pasHoes();
     }, 1000);
+    this._rustCheck();
     // The theme is measured again only when it changes, so also once the card
     // has settled on the page and its styles are known.
     [0, 400, 1500].forEach((t) => setTimeout(() => this._pasThemaToe(), t));

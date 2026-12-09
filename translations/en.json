@@ -145,7 +145,7 @@
     "in_progress": "Only books in progress",
     "idle_timeout": "Idle after",
     "idle_up_next": "Show Up next while idle",
-    "idleHint": "Seconds without a touch before the player takes the card and the picker folds to a bar. 0 = never."
+    "idleHint": "The card starts idle: the player takes the card and the picker folds to a bar. After you open the picker it folds again after this many seconds without a touch. 0 = never idle."
   },
   "queue": {
     "empty": "The queue is empty.",

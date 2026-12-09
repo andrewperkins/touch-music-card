@@ -310,7 +310,7 @@ const TAAL = {
       "in_progress": "Only books in progress",
       "idle_timeout": "Idle after",
       "idle_up_next": "Show Up next while idle",
-      "idleHint": "Seconds without a touch before the player takes the card and the picker folds to a bar. 0 = never."
+      "idleHint": "The card starts idle: the player takes the card and the picker folds to a bar. After you open the picker it folds again after this many seconds without a touch. 0 = never idle."
     },
     "queue": {
       "empty": "The queue is empty.",
@@ -472,7 +472,7 @@ const TAAL = {
       "in_progress": "Bare bøker du er i gang med",
       "idle_timeout": "Hvile etter",
       "idle_up_next": "Vis Neste i hvile",
-      "idleHint": "Sekunder uten berøring før spilleren fyller kortet og velgeren felles sammen til en stripe. 0 = aldri."
+      "idleHint": "Kortet starter i hvile: spilleren fyller kortet og velgeren er felt sammen til en stripe. Åpner du velgeren, felles den sammen igjen etter så mange sekunder uten berøring. 0 = aldri hvile."
     },
     "queue": {
       "empty": "Køen er tom.",
@@ -634,7 +634,7 @@ const TAAL = {
       "in_progress": "Alleen boeken waar je in bezig bent",
       "idle_timeout": "Rustig na",
       "idle_up_next": "Toon Hierna in rust",
-      "idleHint": "Seconden zonder aanraking voordat de speler de kaart vult en de keuze inklapt tot een balk. 0 = nooit."
+      "idleHint": "De kaart begint in rust: de speler vult de kaart en de keuze is ingeklapt tot een balk. Open je de keuze, dan klapt die weer in na zoveel seconden zonder aanraking. 0 = nooit in rust."
     },
     "queue": {
       "empty": "De wachtrij is leeg.",
@@ -2552,12 +2552,14 @@ class MusicAssistantTouchCard extends HTMLElement {
     this._tekenLinks();
     this._tekenRechts();
     clearInterval(this._tikTimer);
-    this._aangeraakt = Date.now();
+    // The card starts idle: the player first, the picker one touch away.
+    this._aangeraakt = 0;
     this._tikTimer = setInterval(() => {
       if (document.hidden) return; // a screen that is off or a tab in the background
       this._rustCheck();
       this._toonVoortgang(); this._pasTegels(); this._toonRail(); this._pasHoes();
     }, 1000);
+    this._rustCheck();
     // The theme is measured again only when it changes, so also once the card
     // has settled on the page and its styles are known.
     [0, 400, 1500].forEach((t) => setTimeout(() => this._pasThemaToe(), t));

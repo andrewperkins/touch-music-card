@@ -145,7 +145,7 @@
     "in_progress": "Bare bøker du er i gang med",
     "idle_timeout": "Hvile etter",
     "idle_up_next": "Vis Neste i hvile",
-    "idleHint": "Sekunder uten berøring før spilleren fyller kortet og velgeren felles sammen til en stripe. 0 = aldri."
+    "idleHint": "Kortet starter i hvile: spilleren fyller kortet og velgeren er felt sammen til en stripe. Åpner du velgeren, felles den sammen igjen etter så mange sekunder uten berøring. 0 = aldri hvile."
   },
   "queue": {
     "empty": "Køen er tom.",

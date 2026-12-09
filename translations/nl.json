@@ -145,7 +145,7 @@
     "in_progress": "Alleen boeken waar je in bezig bent",
     "idle_timeout": "Rustig na",
     "idle_up_next": "Toon Hierna in rust",
-    "idleHint": "Seconden zonder aanraking voordat de speler de kaart vult en de keuze inklapt tot een balk. 0 = nooit."
+    "idleHint": "De kaart begint in rust: de speler vult de kaart en de keuze is ingeklapt tot een balk. Open je de keuze, dan klapt die weer in na zoveel seconden zonder aanraking. 0 = nooit in rust."
   },
   "queue": {
     "empty": "De wachtrij is leeg.",
