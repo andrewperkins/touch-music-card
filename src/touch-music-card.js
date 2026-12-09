@@ -212,6 +212,8 @@ ha-icon { pointer-events:none; }
 .zones button.on { background:var(--ov2); color:var(--primary-text-color,#e9e9ea); }
 .zones ha-icon { --mdc-icon-size:19px; }
 .zones button.on ha-icon { color:var(--acc); }
+.zones .zn { font-size:12.5px; font-weight:600; padding:0 6px; min-width:0;
+             white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .zones button.speelt::after { content:''; position:absolute; bottom:3px; width:3px; height:3px;
         border-radius:999px; background:var(--acc); }
 
@@ -2083,7 +2085,7 @@ class MusicAssistantTouchCard extends HTMLElement {
   _tekenZones() {
     const el = this.shadowRoot.getElementById('zones');
     el.innerHTML = this._zoneLijst().map((z, i) =>
-      `<button data-act="zone" data-i="${i}" title="${esc(z.name || '')}">${svg(z.icon || 'speaker')}</button>`).join('');
+      `<button data-act="zone" data-i="${i}" title="${esc(z.name || '')}">${z.icon || !z.name ? svg(z.icon || 'speaker') : `<span class="zn">${esc(z.name)}</span>`}</button>`).join('');
   }
 
   // Navigatieknoppen naar andere dashboardweergaven, zodat de view uit
