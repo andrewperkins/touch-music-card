@@ -301,7 +301,16 @@ const TAAL = {
       "decimal": ".",
       "scaleHint": "Makes everything in the card bigger or smaller. Automatic leaves a Nest Hub as it is and grows on a wide tablet.",
       "player_width": "Width of the player",
-      "playerWidthHint": "Share of the card for the player, in two columns. 28% is the normal size."
+      "playerWidthHint": "Share of the card for the player, in two columns. 28% is the normal size.",
+      "sourceQueue": "The queue of the speaker",
+      "queueTiles": "the queue (mass_queue)"
+    },
+    "queue": {
+      "empty": "The queue is empty.",
+      "needsMassQueue": "The queue needs the HACS integration mass_queue. See the README.",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove"
     }
   },
   "nb": {
@@ -442,7 +451,16 @@ const TAAL = {
       "decimal": ",",
       "scaleHint": "Gjør alt i kortet større eller mindre. Automatisk lar en Nest Hub være som den er og vokser på et bredt nettbrett.",
       "player_width": "Bredde på spilleren",
-      "playerWidthHint": "Andel av kortet til spilleren, i to kolonner. 28 % er vanlig bredde."
+      "playerWidthHint": "Andel av kortet til spilleren, i to kolonner. 28 % er vanlig bredde.",
+      "sourceQueue": "Køen til høyttaleren",
+      "queueTiles": "køen (mass_queue)"
+    },
+    "queue": {
+      "empty": "Køen er tom.",
+      "needsMassQueue": "Køen trenger HACS-integrasjonen mass_queue. Se README.",
+      "up": "Flytt opp",
+      "down": "Flytt ned",
+      "remove": "Fjern"
     }
   },
   "nl": {
@@ -583,7 +601,16 @@ const TAAL = {
       "decimal": ",",
       "scaleHint": "Maakt alles in de kaart groter of kleiner. Automatisch laat een Nest Hub zoals hij is en groeit mee op een breed tablet.",
       "player_width": "Breedte van de speler",
-      "playerWidthHint": "Deel van de kaart voor de speler, bij twee kolommen. 28% is de gewone breedte."
+      "playerWidthHint": "Deel van de kaart voor de speler, bij twee kolommen. 28% is de gewone breedte.",
+      "sourceQueue": "De wachtrij van de speaker",
+      "queueTiles": "de wachtrij (mass_queue)"
+    },
+    "queue": {
+      "empty": "De wachtrij is leeg.",
+      "needsMassQueue": "De wachtrij heeft de HACS-integratie mass_queue nodig. Zie de README.",
+      "up": "Omhoog",
+      "down": "Omlaag",
+      "remove": "Verwijderen"
     }
   }
 };
@@ -747,6 +774,11 @@ ha-icon { pointer-events:none; }
 .rij .tx b { font-weight:600; }
 .rij .tx span { color:var(--flauw); }
 .rij .du { font-size:11.5px; color:var(--flauw); padding:0 8px 0 8px; font-variant-numeric:tabular-nums; }
+.rij.wq { grid-template-columns:46px minmax(0,1fr) repeat(3,40px); height:48px; cursor:pointer; }
+.rij.wq button { height:40px; display:flex; align-items:center; justify-content:center; color:var(--zacht); }
+.rij.wq button:disabled { opacity:.25; }
+.rij.wq.nu { background:var(--ov1); }
+.rij.wq.nu .tx b { color:var(--acc); }
 
 /* zoekregel rechts */
 .qbar { display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center;
@@ -1365,6 +1397,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     else this._volgBeelden(vorige);
     this._pasThemaToe();
     this._syncSpeler();
+    this._volgWachtrij();
   }
 
   // Measure the background the theme gives the card and switch the overlay colours
@@ -2504,7 +2537,11 @@ class MusicAssistantTouchCard extends HTMLElement {
     }
     else if (a === 'naarzoek') { this._mode = 'zoek'; this._kbd = this._schermtoetsen; this._tekenRechts(); }
     else if (a === 'home') { this._mode = 'home'; this._tekenRechts(); }
-    else if (a === 'cat') { this._cat = i; this._mode = 'home'; this._tekenRechts(); }
+    else if (a === 'cat') { this._cat = i; this._mode = 'home'; this._wrSleutel = null; this._tekenRechts(); }
+    else if (a === 'wspeel') this._wachtrijDoe('play_queue_item', i, t);
+    else if (a === 'wop') this._wachtrijDoe('move_queue_item_up', i, t);
+    else if (a === 'wneer') this._wachtrijDoe('move_queue_item_down', i, t);
+    else if (a === 'wweg') this._wachtrijDoe('remove_queue_item', i, t);
     else if (a === 'soort') { this._soort = i; if (this._q.trim()) this._zoek(); else this._tekenRechts(); }
     else if (a === 'kbd') { this._kbd = !this._kbd; this._tekenRechts(); }
     else if (a === 'toets') this._toets(t.dataset.t);
@@ -2769,6 +2806,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     if (!cats.length) return `<div class="leeg">${this._taal().noCategories}</div>`;
     const chips = this._tabsHtml(false);
     const cat = cats[this._cat] || {};
+    if (cat.queue) { this._volgWachtrij(); return chips + this._wachtrijHtml(); }
     const lijst = this._tegelsVan(cat);
     // A source category has nothing to show until its fetch lands. Say so
     // rather than drawing an empty grid that looks like a broken category.
@@ -2778,6 +2816,87 @@ class MusicAssistantTouchCard extends HTMLElement {
     const tiles = lijst.map((t, i) =>
       `<button class="tile" data-act="tegel" data-i="${i}">${this._tegelInhoud(t)}</button>`).join('');
     return chips + this._scrollbox(`<div class="tiles vlak">${tiles}</div>`);
+  }
+
+  // ---------- the queue (needs the HACS integration mass_queue) ----------
+  //
+  // Fetched again when the playing track or speaker changes, when the tab is
+  // tapped and after every change made here. Drawing never waits for it.
+  _volgWachtrij() {
+    const cat = (this._cats || [])[this._cat];
+    if (this._mode !== 'home' || !cat || !cat.queue || !this._mqWachtrij()) return;
+    const ent = this._actief();
+    const s = this._st(ent);
+    const sl = `${ent}|${(s && s.attributes.media_title) || ''}`;
+    if (sl === this._wrSleutel) return;
+    this._wrSleutel = sl;
+    this._wachtrijHaal(ent);
+  }
+
+  _mqWachtrij() {
+    const mq = this._hass && this._hass.services && this._hass.services.mass_queue;
+    return !!(mq && mq.get_queue_items);
+  }
+
+  _wachtrijHaal(ent) {
+    const nr = this._wrNr = (this._wrNr || 0) + 1;
+    return this._ws({
+      type: 'call_service', domain: 'mass_queue', service: 'get_queue_items',
+      service_data: { entity: ent }, return_response: true,
+    }).then((r) => {
+      const items = ((r && r.response) || {})[ent];
+      if (nr === this._wrNr) this._wr = { ent, items: Array.isArray(items) ? items : [] };
+    }).catch((e) => {
+      if (nr === this._wrNr) this._wr = { ent, items: [] };
+      this._fout(e);
+    }).then(() => {
+      const cat = this._cats[this._cat];
+      if (nr === this._wrNr && this.isConnected && this._mode === 'home' && cat && cat.queue) this._tekenRechts();
+    });
+  }
+
+  // One action on one queue item, then fetch the queue again. mass_queue
+  // answers with the old order when asked straight away, hence the pause.
+  async _wachtrijDoe(service, i, el) {
+    const it = (this._wrToon || [])[i];
+    if (!it || !this._wr) return;
+    const ent = this._wr.ent;
+    if (el) el.style.opacity = '.4';
+    try {
+      await this._call('mass_queue', service, { entity: ent, queue_item_id: it.queue_item_id });
+      await new Promise((r) => setTimeout(r, 150));
+    } catch (e) { this._fout(e); }
+    this._wrSleutel = null;
+    this._wachtrijHaal(ent);
+  }
+
+  _wachtrijHtml() {
+    const t = this._taal();
+    if (!this._mqWachtrij()) return `<div class="leeg">${esc(t.queue.needsMassQueue)}</div>`;
+    if (!this._wr || this._wr.ent !== this._actief()) return `<div class="leeg">${esc(t.loading)}</div>`;
+    const s = this._st(this._wr.ent);
+    const titel = s && s.attributes.media_title;
+    const items = this._wr.items;
+    // mass_queue also returns what already played: start at what plays now.
+    let van = titel ? items.findIndex((x) => x.media_title === titel) : -1;
+    const speelt = van >= 0;
+    if (!speelt) van = 0;
+    const toon = this._wrToon = items.slice(van);
+    if (!toon.length) return `<div class="leeg">${esc(t.queue.empty)}</div>`;
+    const laatste = toon.length - 1;
+    const knop = (act, i, ic, uit, label) =>
+      `<button data-act="${act}" data-i="${i}" title="${esc(label)}"${uit ? ' disabled' : ''}>${svg(ic)}</button>`;
+    const rijen = toon.map((it, i) => {
+      const nu = speelt && i === 0;
+      const bron = VEILIG(it.media_image);
+      const img = bron ? `<img loading="lazy" src="${esc(KLEIN(bron))}">` : '<span></span>';
+      return `<div class="rij wq${nu ? ' nu' : ''}" data-act="wspeel" data-i="${i}">${img}
+        <div class="tx"><b>${esc(it.media_title)}</b>${it.media_artist ? ' <span>&middot; ' + esc(it.media_artist) + '</span>' : ''}</div>
+        ${knop('wop', i, 'mdi:chevron-up', nu || (speelt && i === 1) || i === 0, t.queue.up)}
+        ${knop('wneer', i, 'mdi:chevron-down', nu || i === laatste, t.queue.down)}
+        ${knop('wweg', i, 'mdi:close', nu, t.queue.remove)}</div>`;
+    }).join('');
+    return this._scrollbox(`<div class="lijst vlak">${rijen}</div>`);
   }
 
   // Picture and label of one tile. An image that will not load (a site that
@@ -3563,6 +3682,7 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
     cats.forEach((cat, ci) => {
       const binnen = document.createElement('div');
       const auto = !!cat.source;
+      const wachtrij = !auto && cat.queue === true;
       // The one question that decides what the rest of this panel looks like:
       // do you write the list, or does Music Assistant.
       binnen.appendChild(this._form(
@@ -3571,23 +3691,26 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
           { name: 'vullen', selector: { select: { mode: 'dropdown', options: [
             { value: 'hand', label: ed.sourceManual },
             { value: 'auto', label: ed.sourceAuto },
+            { value: 'queue', label: ed.sourceQueue },
           ] } } },
         ],
-        { name: cat.name || '', vullen: auto ? 'auto' : 'hand' },
+        { name: cat.name || '', vullen: auto ? 'auto' : (wachtrij ? 'queue' : 'hand') },
         (v) => {
           const lijst = (this._cfg.categories || []).slice();
           const nw = Object.assign({}, lijst[ci], { name: v.name });
           const wilAuto = v.vullen === 'auto';
+          const wilWachtrij = v.vullen === 'queue';
           if (wilAuto && !nw.source) {
             nw.source = { media_type: 'playlist', limit: 12, order_by: 'last_played_desc' };
             delete nw.tiles;
           } else if (!wilAuto && nw.source) {
             delete nw.source;
-            nw.tiles = nw.tiles || [];
           }
+          if (wilWachtrij) { nw.queue = true; delete nw.tiles; } else delete nw.queue;
+          if (!wilAuto && !wilWachtrij) nw.tiles = nw.tiles || [];
           lijst[ci] = nw;
           this._cfg.categories = lijst;
-          if (wilAuto !== auto) this._herbouw(); else this._melden();
+          if (wilAuto !== auto || wilWachtrij !== wachtrij) this._herbouw(); else this._melden();
         }
       ));
       if (auto) {
@@ -3632,7 +3755,7 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
       }
       const tegels = document.createElement('div');
       tegels.className = 'tegels';
-      (auto ? [] : cat.tiles || []).forEach((tg, ti) => {
+      (auto || wachtrij ? [] : cat.tiles || []).forEach((tg, ti) => {
         const rij = document.createElement('div');
         rij.className = 'tegel';
         rij.appendChild(this._form(tSchema, {
@@ -3661,7 +3784,7 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
         tegels.appendChild(rij);
       });
       binnen.appendChild(tegels);
-      if (!auto) {
+      if (!auto && !wachtrij) {
         binnen.appendChild(this._knop(ed.addTile, '', () => {
           this._cfg.categories[ci].tiles = (cat.tiles || []).concat([{ name: '', uri: '' }]);
           this._herbouw();
@@ -3669,7 +3792,7 @@ class MusicAssistantTouchCardEditor extends HTMLElement {
       }
       const kop = (cat.name || ed.unnamed) + '  ·  ' + (auto
         ? ed.autoTiles
-        : ((cat.tiles || []).length) + ' ' + ed.tiles.toLowerCase());
+        : wachtrij ? ed.queueTiles : ((cat.tiles || []).length) + ' ' + ed.tiles.toLowerCase());
       cVak.appendChild(this._paneel(kop, binnen, () => {
         this._cfg.categories = cats.filter((x, k) => k !== ci);
         if (!this._cfg.categories.length) delete this._cfg.categories;

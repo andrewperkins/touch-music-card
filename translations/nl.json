@@ -136,6 +136,15 @@
     "decimal": ",",
     "scaleHint": "Maakt alles in de kaart groter of kleiner. Automatisch laat een Nest Hub zoals hij is en groeit mee op een breed tablet.",
     "player_width": "Breedte van de speler",
-    "playerWidthHint": "Deel van de kaart voor de speler, bij twee kolommen. 28% is de gewone breedte."
+    "playerWidthHint": "Deel van de kaart voor de speler, bij twee kolommen. 28% is de gewone breedte.",
+    "sourceQueue": "De wachtrij van de speaker",
+    "queueTiles": "de wachtrij (mass_queue)"
+  },
+  "queue": {
+    "empty": "De wachtrij is leeg.",
+    "needsMassQueue": "De wachtrij heeft de HACS-integratie mass_queue nodig. Zie de README.",
+    "up": "Omhoog",
+    "down": "Omlaag",
+    "remove": "Verwijderen"
   }
 }

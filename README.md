@@ -297,6 +297,18 @@ The card asks `music_assistant.get_library` and shows what comes back, cover art
 
 A source category has no `tiles` of its own, and you cannot reorder it — that is the trade you make for it staying current.
 
+### The queue
+
+A third kind of category shows what is coming up on the speaker that plays. In the editor pick *The queue of the speaker*, or in YAML:
+
+```yaml
+categories:
+  - name: Queue
+    queue: true
+```
+
+The list starts at the song playing now, which is marked. Tap a song to jump to it, use the arrows to move it up or down, and the cross to take it out. The list refreshes when the song changes. This needs the HACS integration [mass_queue](https://github.com/droans/mass_queue); without it the tab says so. Inspired by the queue in [Mediocre media player cards](https://github.com/antontanderup/mediocre-hass-media-player-cards/blob/main/docs/README_QUEUE_MANAGEMENT.md).
+
 ### How this stays fast
 
 A cast dashboard is open for days and a Nest Hub is not quick, so the rule is that **drawing never waits for the network**. The card paints what it already knows, asks for the rest in the background, and redraws once when it arrives.

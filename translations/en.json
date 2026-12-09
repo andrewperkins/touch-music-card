@@ -136,6 +136,15 @@
     "decimal": ".",
     "scaleHint": "Makes everything in the card bigger or smaller. Automatic leaves a Nest Hub as it is and grows on a wide tablet.",
     "player_width": "Width of the player",
-    "playerWidthHint": "Share of the card for the player, in two columns. 28% is the normal size."
+    "playerWidthHint": "Share of the card for the player, in two columns. 28% is the normal size.",
+    "sourceQueue": "The queue of the speaker",
+    "queueTiles": "the queue (mass_queue)"
+  },
+  "queue": {
+    "empty": "The queue is empty.",
+    "needsMassQueue": "The queue needs the HACS integration mass_queue. See the README.",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove"
   }
 }

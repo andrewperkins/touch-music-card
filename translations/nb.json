@@ -136,6 +136,15 @@
     "decimal": ",",
     "scaleHint": "Gjør alt i kortet større eller mindre. Automatisk lar en Nest Hub være som den er og vokser på et bredt nettbrett.",
     "player_width": "Bredde på spilleren",
-    "playerWidthHint": "Andel av kortet til spilleren, i to kolonner. 28 % er vanlig bredde."
+    "playerWidthHint": "Andel av kortet til spilleren, i to kolonner. 28 % er vanlig bredde.",
+    "sourceQueue": "Køen til høyttaleren",
+    "queueTiles": "køen (mass_queue)"
+  },
+  "queue": {
+    "empty": "Køen er tom.",
+    "needsMassQueue": "Køen trenger HACS-integrasjonen mass_queue. Se README.",
+    "up": "Flytt opp",
+    "down": "Flytt ned",
+    "remove": "Fjern"
   }
 }
