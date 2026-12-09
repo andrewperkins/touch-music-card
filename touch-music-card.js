@@ -1735,6 +1735,9 @@ class MusicAssistantTouchCard extends HTMLElement {
     this._zone = i;
     this._opt = null;
     this._syncSpeler();
+    // A queue tab on screen switches to the new player's queue straight away.
+    const cat = this._cats[this._cat];
+    if (this._mode === 'home' && cat && cat.queue) this._tekenRechts();
     const nieuw = { entity: this._speler() };
     if (el) el.classList.add('bezig');
     try {
@@ -1785,6 +1788,9 @@ class MusicAssistantTouchCard extends HTMLElement {
       this._fout(e);
     }
     if (el) el.classList.remove('bezig');
+    // The transfer filled the new player's queue: fetch it again.
+    this._wrSleutel = null;
+    this._volgWachtrij();
   }
 
   async _speel(uri, radio, el) {
