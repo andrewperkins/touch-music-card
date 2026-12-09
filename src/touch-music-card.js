@@ -2331,7 +2331,8 @@ class MusicAssistantTouchCard extends HTMLElement {
     const sr = this.shadowRoot;
     const wrap = sr && sr.querySelector('.wrap');
     if (!wrap || !this.isConnected) return;
-    const sleutel = wrap.clientWidth + 'x' + wrap.clientHeight + (wrap.classList.contains('staand') ? 's' : '');
+    const sleutel = wrap.clientWidth + 'x' + wrap.clientHeight + (wrap.classList.contains('staand') ? 's' : '')
+      + (wrap.classList.contains('idle') ? 'i' : '');
     if (sleutel === this._hoesSleutel) return;
     const np = sr.getElementById('np');
     const art = np && np.querySelector('.art, .leegart');
@@ -2343,6 +2344,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     wrap.classList.remove('groei');
     if (wrap.classList.contains('staand') || wrap.clientWidth <= 400) return;
     const k = art.getBoundingClientRect().width / (art.offsetWidth || 1) || 1;
+    if (wrap.classList.contains('idle')) { this._pasRustHoes(wrap, art, zones, np, k); return; }
     const rc = col.getBoundingClientRect();
     const onderZones = zones.getBoundingClientRect().bottom;
     const zichtbaar = vol.offsetParent !== null && getComputedStyle(vol).display !== 'none';
@@ -2354,6 +2356,23 @@ class MusicAssistantTouchCard extends HTMLElement {
     if (groei < 12) return;
     wrap.style.setProperty('--cvt', Math.round(basis + groei) + 'px');
     wrap.classList.add('groei');
+  }
+
+  // Idle: the cover as big as fits, with the bottom of the volume buttons as far
+  // from the card's bottom edge as the speaker buttons are from its top. Measured,
+  // because the title, the card height and the zoom all change what fits. A few
+  // rounds, since the block is centred while there is room to spare.
+  _pasRustHoes(wrap, art, zones, np, k) {
+    const knop = this.shadowRoot.querySelector('.volrow > button.vk');
+    const onder = () => (knop && knop.offsetParent !== null ? knop : np).getBoundingClientRect().bottom;
+    for (let n = 0; n < 4; n++) {
+      const rw = wrap.getBoundingClientRect();
+      const tekort = rw.bottom - (zones.getBoundingClientRect().top - rw.top) - onder();
+      if (Math.abs(tekort) < 1) break;
+      const maat = Math.max(96, Math.min(np.clientWidth, 480, Math.round(art.offsetWidth + tekort / k)));
+      if (maat === art.offsetWidth) break;
+      wrap.style.setProperty('--cvi', maat + 'px');
+    }
   }
 
   _vulHoogte() {
@@ -2589,6 +2608,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     if (!wrap) return;
     this._rust = true;
     wrap.classList.add('idle');
+    this._hoesSleutel = null; this._pasHoes();
     this._wrSleutel = null;
     this._tekenRust();
     this._volgWachtrij();
@@ -2598,7 +2618,7 @@ class MusicAssistantTouchCard extends HTMLElement {
     const wrap = this.shadowRoot && this.shadowRoot.querySelector('.wrap');
     this._rust = false;
     this._aangeraakt = Date.now();
-    if (wrap) wrap.classList.remove('idle', 'noup');
+    if (wrap) { wrap.classList.remove('idle', 'noup'); wrap.style.removeProperty('--cvi'); }
     this._tekenRust();
     const q = naarWachtrij ? this._cats.findIndex((c) => c.queue === true) : -1;
     if (q >= 0) { this._cat = q; this._mode = 'home'; this._wrSleutel = null; }
@@ -2954,6 +2974,8 @@ class MusicAssistantTouchCard extends HTMLElement {
       pic.split('&cache=')[0].replace(/([?&])token=[^&]*/, '$1'), a.shuffle, a.repeat, a.media_duration].join('|');
     if (sig === this._npSig) { this._toonVoortgang(); return; }
     this._npSig = sig;
+    // A new title can take another line: fit the idle cover again.
+    if (this._rust) { this._hoesSleutel = null; requestAnimationFrame(() => this._pasHoes()); }
     const metBd = !!(pic && !nietMA);
     const bd = sr.getElementById('bd');
     if (bd) bd.style.backgroundImage = metBd ? `url("${String(pic).replace(/["\\]/g, encodeURIComponent)}")` : '';
