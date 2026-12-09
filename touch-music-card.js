@@ -756,8 +756,6 @@ ha-icon { pointer-events:none; }
 .volrow > button.vk { width:30px; height:30px; flex:0 0 auto; display:flex;
                       align-items:center; justify-content:center; color:var(--zacht); }
 .volrow ha-icon { --mdc-icon-size:21px; }
-.volrow .vollbl { flex:0 0 auto; min-width:36px; text-align:right; font-size:12px;
-                  font-weight:600; color:var(--zacht); font-variant-numeric:tabular-nums; }
 .volrow > button.slider { flex:1 1 0; width:auto; min-width:0; height:30px;
                           position:relative; display:flex; align-items:center; }
 .slider .baan { position:absolute; left:0; right:0; height:6px; border-radius:999px;
@@ -912,7 +910,6 @@ ha-icon { pointer-events:none; }
   .volrow { gap:5px; margin-top:10px; }
   .volrow > button.vk { width:24px; height:24px; }
   .volrow ha-icon { --mdc-icon-size:17px; }
-  .volrow .vollbl { min-width:28px; font-size:11px; }
   .chips { gap:10px; }
   .chips button { font-size:12px; }
   .tiles { gap:9px 8px; }
@@ -984,8 +981,6 @@ ha-icon { pointer-events:none; }
                        column-gap:12px; position:relative; }
 .wrap.staand .volrow > button.vk { justify-self:center; }
 .wrap.staand .volrow > button.slider { width:100%; }
-.wrap.staand .volrow .vollbl { position:absolute; left:100%; top:50%; margin-left:6px;
-                       transform:translateY(-50%); text-align:left; }
 /* Upright screens scale with the width: a phone gets a compact player and
    three covers per row, a wall tablet gets everything bigger. At 800 it is
    exactly the block above; at 1280 and wider it is 1.6 times that. Below 800
@@ -1021,7 +1016,6 @@ ha-icon { pointer-events:none; }
   .wrap.staand .left { max-width:calc(var(--blok) + 2 * (clamp(36px, 4.5cqw, 58px) + 12px)); }
   .wrap.staand .volrow > button.vk { width:clamp(28px, 3.75cqw, 48px); height:clamp(28px, 3.75cqw, 48px); }
   .wrap.staand .volrow ha-icon { --mdc-icon-size:clamp(19px, 2.625cqw, 34px); }
-  .wrap.staand .volrow .vollbl { font-size:clamp(11.5px, 1.5cqw, 19px); }
   /* Speaker switcher and scroll bar: a bit smaller on a narrow screen,
      from 800 up the same as before. They do not need to grow. */
   .wrap.staand .zones { border-radius:clamp(10px, 1.375cqw, 11px); }
@@ -1055,10 +1049,6 @@ ha-icon { pointer-events:none; }
 /* Upright, an empty message line takes no room: otherwise it added a gap
    below the volume that was bigger than the one above the cover. */
 .wrap.staand #melding:empty { min-height:0; padding:0; }
-@container (max-width: 700px) {
-  .wrap.staand .volrow { grid-template-columns:36px minmax(0,1fr) 36px auto; }
-  .wrap.staand .volrow .vollbl { position:static; transform:none; margin-left:0; }
-}
 .wrap.geenvol .volrow { display:none; }
 /* One speaker: a switcher with one button chooses nothing, so leave it out. */
 .wrap.eenzone .zones { display:none; }
@@ -1222,7 +1212,7 @@ ha-icon { pointer-events:none; }
   /* Bigger volume buttons in two columns: they are the touch control. */
   .wrap:not(.staand) .volrow > button.vk { width:40px; height:40px; border-radius:999px; background:var(--ov1); }
   .wrap.idle:not(.staand) { grid-template-columns:minmax(0,1fr) 1px 180px;
-    --cvi:clamp(168px, calc(var(--mc-h, 556px) - 310px), 320px); }
+    --cvi:clamp(168px, calc(var(--mc-h, 556px) - 315px), 320px); }
   .wrap.idle.noup:not(.staand) { grid-template-columns:minmax(0,1fr) 1px 28px; }
   .wrap.idle:not(.staand) .left { align-items:center; }
   .wrap.idle:not(.staand) .left > *:not(.bdw) { width:min(100%, 480px); }
@@ -2534,7 +2524,6 @@ class MusicAssistantTouchCard extends HTMLElement {
               <div class="knop" id="volknop"></div>
             </button>
             <button class="vk" data-act="vol+">${svg('plus')}</button>
-            <div class="vollbl" id="vollbl"></div>
           </div>
           <div id="melding"></div>
           <div class="links" id="links"></div>
@@ -3423,13 +3412,11 @@ class MusicAssistantTouchCard extends HTMLElement {
 
     const vol = this._volNu() || 0;
     const fill = sr.getElementById('volfill');
-    const lbl = sr.getElementById('vollbl');
     const knop = sr.getElementById('volknop');
     const pct = Math.round(vol * 100);
     const stand = Math.max(0, Math.min(100, pct / this._volMax() * 100));
     if (fill) fill.style.width = stand + '%';
     if (knop) knop.style.left = stand + '%';
-    if (lbl) lbl.textContent = pct + '%';
 
     const s = this._st(ent);
     const np = sr.getElementById('np');
