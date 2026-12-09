@@ -1335,6 +1335,8 @@ class MusicAssistantTouchCard extends HTMLElement {
     // A queue tab on screen switches to the new player's queue straight away.
     const cat = this._cats[this._cat];
     if (this._mode === 'home' && cat && cat.queue) this._tekenRechts();
+    // So does the Up next bar while idle: Loading..., then the new player's queue.
+    if (this._rust) { this._tekenRust(); this._volgWachtrij(); }
     const nieuw = { entity: this._speler() };
     if (el) el.classList.add('bezig');
     try {
