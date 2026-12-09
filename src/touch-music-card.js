@@ -723,7 +723,11 @@ ha-icon { pointer-events:none; }
   .wrap:not(.staand) .volrow > button.vk { width:40px; height:40px; border-radius:999px; background:var(--ov1); }
   .wrap.idle:not(.staand) { grid-template-columns:minmax(0,1fr) 1px 180px;
     --cvi:clamp(168px, calc(var(--mc-h, 556px) - 315px), 320px); }
-  .wrap.idle.noup:not(.staand) { grid-template-columns:minmax(0,1fr) 1px 28px; }
+  /* No Up next: the player gets the whole width, so it sits in the middle of the
+     card, and the handle lies over the right-hand padding. */
+  .wrap.idle.noup:not(.staand) { grid-template-columns:minmax(0,1fr); position:relative; }
+  .wrap.idle.noup:not(.staand) .scheiding { display:none; }
+  .wrap.idle.noup:not(.staand) .idlebar { position:absolute; top:16px; bottom:16px; right:0; width:28px; }
   .wrap.idle:not(.staand) .left { align-items:center; }
   .wrap.idle:not(.staand) .left > *:not(.bdw) { width:min(100%, 480px); }
   .wrap.idle:not(.staand) .np .art, .wrap.idle:not(.staand) .np .leegart {
