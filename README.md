@@ -40,7 +40,7 @@ All settings are available in the visual editor.
 | `players` | `[]` | Players shown as tabs. Each row picks a `media_player` entity and an optional label. The card is blank until at least one player is added. |
 | `default_player` | first player | Player selected when the card loads. |
 | `height` | `480` | Card height in pixels (300–1200). |
-| `show_volume` | `true` | Show the volume slider and step buttons when the player reports a volume. |
+| `show_volume` | `true` | Show the volume slider and step buttons. |
 | `volume_step` | `5` | Percent changed by the volume −/+ buttons (1–25). |
 | `show_up_next` | `true` | Show the Up next sidebar. |
 | `up_next_count` | `4` | Number of upcoming queue items to show (1–10). |

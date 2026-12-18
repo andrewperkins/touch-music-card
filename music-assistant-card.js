@@ -193,7 +193,7 @@ const STYLE = `
   text-align: center;
 }
 .art-wrap {
-  width: clamp(104px, 17.5cqw, 176px);
+  width: clamp(84px, min(17.5cqw, calc(var(--mac-height, 480px) - 300px)), 176px);
   aspect-ratio: 1;
   flex: 0 0 auto;
   border-radius: 14px;
@@ -474,6 +474,7 @@ class MusicAssistantCard extends HTMLElement {
     this._lastPosEntity = '';
     this._lastPosValue = 0;
     this._lastPosAt = 0;
+    this._volumeCache = new Map();
     this._updateBound = false;
   }
 
@@ -715,6 +716,7 @@ class MusicAssistantCard extends HTMLElement {
     this._els.volume.addEventListener('change', () => {
       const pct = clamp(num(this._els.volume.value, 50), 0, 100);
       this._volumeDragging = false;
+      this._volumeCache.set(this._selected, pct);
       this._callEntityService('media_player', 'volume_set', { volume_level: pct / 100 });
     });
   }
@@ -831,13 +833,22 @@ class MusicAssistantCard extends HTMLElement {
     this._lastPosEntity = entity;
     this._lastPosValue = position;
     this._lastPosAt = now;
+
+    const rawVolume = a.volume_level;
+    let volumePct = null;
+    if (rawVolume !== null && rawVolume !== undefined && rawVolume !== ''
+        && Number.isFinite(Number(rawVolume))) {
+      volumePct = clamp(Math.round(Number(rawVolume) * 100), 0, 100);
+      this._volumeCache.set(entity, volumePct);
+    } else if (this._volumeCache.has(entity)) {
+      volumePct = this._volumeCache.get(entity);
+    }
     return {
       entity, st, a, title, artist, album, art,
       duration: Math.max(0, duration),
       position: Math.max(0, position),
       playing, unavailable,
-      hasVolume: typeof a.volume_level === 'number',
-      volume: typeof a.volume_level === 'number' ? Math.round(a.volume_level * 100) : null,
+      volume: volumePct,
       shuffle: a.shuffle === true,
       repeat: ['off', 'one', 'all'].includes(a.repeat) ? a.repeat : 'off',
     };
@@ -888,7 +899,7 @@ class MusicAssistantCard extends HTMLElement {
       }
     }
 
-    const showVolume = cfg.show_volume && info.hasVolume;
+    const showVolume = cfg.show_volume;
     els.volumeRow.classList.toggle('hidden', !showVolume);
     if (showVolume) {
       const pct = clamp(info.volume ?? 0, 0, 100);
@@ -1099,9 +1110,9 @@ class MusicAssistantCard extends HTMLElement {
       case 'vol-down':
       case 'vol-up': {
         const info = this._stateInfo();
-        if (!info.hasVolume) return;
         const step = this._config.volume_step;
         const pct = clamp((info.volume ?? 0) + (act === 'vol-up' ? step : -step), 0, 100);
+        this._volumeCache.set(this._selected, pct);
         this._callEntityService('media_player', 'volume_set', { volume_level: pct / 100 });
         break;
       }
