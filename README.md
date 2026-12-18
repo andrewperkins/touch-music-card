@@ -81,7 +81,7 @@ browse_action:
 
 ## Notes
 
-- Queue data refreshes when the selected player, track or state changes, after controls are used, and every 12 seconds while the card is connected. Progress updates locally every second from Home Assistant's `media_position` and `media_position_updated_at`.
+- Queue data refreshes when the selected player, track or state changes, after controls are used, and every 12 seconds while the card is connected. Progress updates locally every 250 ms from Home Assistant's `media_position` and `media_position_updated_at`, falling back to the queue elapsed time if those attributes are absent.
 - Up next items can only be jumped to precisely when the `music_assistant.play_queue_item` service is available; otherwise the selected track is played immediately through `media_player.play_media`, which may change the queue depending on the Music Assistant version.
 - Album-art colour extraction is done locally in the browser with a canvas. Artwork on another origin must allow CORS for colour sampling; the artwork itself still displays regardless, and the background falls back to the default gradient if colours cannot be read.
 - The card never sends data anywhere; it only calls Home Assistant services for the selected players.

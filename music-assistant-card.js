@@ -470,6 +470,10 @@ class MusicAssistantCard extends HTMLElement {
     this._tabsKey = '';
     this._seeking = false;
     this._volumeDragging = false;
+    this._queueFetchedAt = 0;
+    this._lastPosEntity = '';
+    this._lastPosValue = 0;
+    this._lastPosAt = 0;
     this._updateBound = false;
   }
 
@@ -526,6 +530,8 @@ class MusicAssistantCard extends HTMLElement {
       this._nextItems = [];
       this._queueError = '';
       this._lastTrackKey = '';
+      this._lastPosEntity = '';
+      this._queueFetchedAt = 0;
     }
     this._config = cfg;
     this._tabsKey = '';
@@ -562,7 +568,7 @@ class MusicAssistantCard extends HTMLElement {
 
   connectedCallback() {
     this._updateBound = true;
-    this._progressTimer = setInterval(() => this._updateProgress(), 1000);
+    this._progressTimer = setInterval(() => this._updateProgress(), 250);
     this._pollTimer = setInterval(() => {
       if (document.visibilityState !== 'hidden') this._refreshQueue(this._selected);
     }, 12000);
@@ -598,7 +604,7 @@ class MusicAssistantCard extends HTMLElement {
               <div class="subtitle"></div>
             </div>
             <div class="progress-row">
-              <input class="seek" type="range" min="0" max="100" step="1" value="0" aria-label="Seek">
+              <input class="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
               <div class="times"><span class="pos">0:00</span><span class="dur">0:00</span></div>
             </div>
             <div class="controls">
@@ -685,9 +691,22 @@ class MusicAssistantCard extends HTMLElement {
     this._els.seek.addEventListener('change', () => {
       const value = Math.max(0, num(this._els.seek.value, 0));
       this._seeking = false;
+      this._lastPosEntity = '';
       this._callEntityService('media_player', 'media_seek', { seek_position: value });
       this._scheduleQueueRefresh(500);
     });
+    for (const evt of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur']) {
+      this._els.seek.addEventListener(evt, () => {
+        if (!this._seeking) return;
+        // Some touch browsers skip change after a cancelled drag.
+        setTimeout(() => {
+          if (this._seeking) {
+            this._seeking = false;
+            this._updateProgress();
+          }
+        }, 0);
+      });
+    }
     this._els.volume.addEventListener('input', () => {
       this._volumeDragging = true;
       const pct = num(this._els.volume.value, 0);
@@ -759,6 +778,8 @@ class MusicAssistantCard extends HTMLElement {
     this._nextItems = [];
     this._queueError = '';
     this._lastTrackKey = '';
+    this._lastPosEntity = '';
+    this._queueFetchedAt = 0;
     this._tabsKey = '';
     this._queueSeq++;
     this._paletteUrl = '';
@@ -783,13 +804,33 @@ class MusicAssistantCard extends HTMLElement {
     const duration = num(a.media_duration, num(item?.duration, 0));
     const playing = st?.state === 'playing';
     const unavailable = !st || st.state === 'unavailable' || st.state === 'unknown';
+    const now = Date.now();
     let position = num(a.media_position, num(q?.elapsed_time, 0));
-    if (playing && a.media_position_updated_at) {
-      const updated = new Date(a.media_position_updated_at).getTime();
-      if (Number.isFinite(updated)) position += (Date.now() - updated) / 1000;
+    if (playing) {
+      let anchored = false;
+      if (a.media_position_updated_at) {
+        const updated = new Date(a.media_position_updated_at).getTime();
+        if (Number.isFinite(updated)) {
+          const delta = (now - updated) / 1000;
+          if (delta >= -1 && delta < 86400) {
+            position += Math.max(0, delta);
+            anchored = true;
+          }
+        }
+      }
+      if (!anchored && q && typeof q.elapsed_time === 'number' && this._queueFetchedAt) {
+        position = q.elapsed_time + Math.max(0, (now - this._queueFetchedAt) / 1000);
+        anchored = true;
+      }
+      if (!anchored && this._lastPosEntity === entity) {
+        position = this._lastPosValue + Math.max(0, (now - this._lastPosAt) / 1000);
+      }
     }
     if (!Number.isFinite(position) || position < 0) position = 0;
     if (duration > 0) position = Math.min(position, duration);
+    this._lastPosEntity = entity;
+    this._lastPosValue = position;
+    this._lastPosAt = now;
     return {
       entity, st, a, title, artist, album, art,
       duration: Math.max(0, duration),
@@ -880,7 +921,7 @@ class MusicAssistantCard extends HTMLElement {
     els.seek.max = String(Math.max(1, Math.round(duration)));
     if (!this._seeking) {
       const pos = clamp(info.position, 0, duration);
-      els.seek.value = String(Math.round(pos));
+      els.seek.value = String(Math.round(pos * 10) / 10);
       els.seek.style.setProperty('--pct', `${duration > 0 ? (pos / duration) * 100 : 0}%`);
       els.pos.textContent = formatTime(pos);
     }
@@ -947,6 +988,7 @@ class MusicAssistantCard extends HTMLElement {
         }
         this._queue = { ...queue, queue_items: items };
         this._queueEntity = entity;
+        this._queueFetchedAt = Date.now();
         const parsed = this._parseNextItems(queue, items, currentIndex);
         this._nextItems = parsed;
         this._queueError = '';
